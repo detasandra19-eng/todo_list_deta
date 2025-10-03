@@ -1,47 +1,50 @@
 <?php
-require "Koneksi.php";
+include "koneksi.php";
 
-$error ="";
+// kalau form dikirim
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $nama = $_POST['nama'];
+    $tugas = $_POST['tugas'];
+    $deadline = $_POST['deadline'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $judul      =$_POST['judul'];
-    $pengarang      =$_POST['nama_pengarang'];
-    $penerbit     =$_POST['penerbit'];
-    $tahun_terbit     =$_POST['tahun_terbit'];
+    // otomatis status = 'belum selesai'
+    $sql = "INSERT INTO tugas (nama, tugas, deadline, status) 
+            VALUES ('$nama', '$tugas', '$deadline', 'belum selesai')";
 
-    $sql = "INSERT INTO buku (judul, nama_pengarang, penerbit, tahun_terbit)
-            VALUES ('$judul', '$nama_pengarang', '$penerbit', '$tahun_terbit')";
-    if ($mysqli->query($sql)) {
-        header("Location: index.php?succes=1");
-        exit;
+    if (mysqli_query($koneksi, $sql)) {
+        header("Location: index.php");
+        exit();
     } else {
-        $error = "Gagal menambahkan data: " . $mysqli->error;
+        echo "Gagal tambah data: " . mysqli_error($koneksi);
     }
 }
 ?>
+
 <!DOCTYPE html>
-<html lang="id">
-
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Tambah Buku</title>
+    <title>Tambah Tugas</title>
 </head>
-
 <body>
-    <h1>Form Tambah Buku</h1>
+    <h2>Tambah Tugas Baru</h2>
+    <form method="POST">
+        <label>Nama:</label><br>
+        <select name="nama" required>
+            <option value="">-- Pilih Nama --</option>
+            <option value="Ani">Ani</option>
+            <option value="Budi">Budi</option>
+            <option value="Citra">Citra</option>
+            <option value="Dewi">Dewi</option>
+        </select>
+        <br><br>
 
-    <?php if ($error): ?>
-        <p style="color:red;"><?php echo $error; ?></p>
-    <?php endif; ?>
+        <label>Tugas:</label><br>
+        <input type="text" name="tugas" required><br><br>
 
-    <form method="post">
-        <label>Judul: <input type="text" name="judul"></label><br><br>
-        <label>Nama Pengarang: <input type="text" name="nama_pengarang"></label><br><br>
-        <label>Penerbit: <input type="text" name="penerbit"></label><br><br>
-        <label>Tahun Terbit: <input type="text" name="tahun_terbit"></label><br><br>
-        <button type="submit">Simpan</button>
+        <label>Deadline:</label><br>
+        <input type="date" name="deadline" required><br><br>
+
+        <button type="submit">Tambah</button>
     </form>
-    <p><a href="index.php">Kembali ke Daftar Buku</a></p>
-    </body>
-
-    </html>
+</body>
+</html>
